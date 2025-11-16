@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ trip.name }} - AI Itinerary | PackVote</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .activity-card {
+            transition: all 0.3s ease;
+            border-left: 4px solid;
+        }
+        .activity-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        .time-badge {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 12px;
+        }
+        .cost-badge {
+            font-size: 0.7rem;
+            padding: 1px 6px;
+            border-radius: 10px;
+        }
+        .day-tab {
+            transition: all 0.3s ease;
+        }
+        .day-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: scale(1.05);
+        }
+        .transport-pref-btn {
+            transition: all 0.3s ease;
+            border: 2px solid #e5e7eb;
+        }
+        .transport-pref-btn.active {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border-color: #059669;
+        }
+        .transport-segment {
+            border-left: 4px solid;
+            transition: all 0.3s ease;
+        }
+        .transport-walking { border-left-color: #10b981; background: #f0fdf4; }
+        .transport-biking { border-left-color: #059669; background: #ecfdf5; }
+        .transport-public_transit { border-left-color: #3b82f6; background: #eff6ff; }
+        .transport-rideshare { border-left-color: #f59e0b; background: #fffbeb; }
+        .transport-rental_car { border-left-color: #6366f1; background: #eef2ff; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center">
+                    <a href="/" class="text-2xl font-bold text-purple-600">🌍 PackVote</a>
+                    <div class="ml-6 text-sm text-gray-500">
+                        <span class="font-medium text-gray-900">{{ trip.name }}</span>
+                        <span class="mx-2">•</span>
+                        <span>Itinerary for {{ winner }}</span>
+                    </div>
+                </div>
+                <div class="flex space-x-4">
+                    <a href="/results/{{ trip_id }}" class="bg-gray-100 hover:bg-gray-200 px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                        <i class="fas fa-arrow-left mr-2"></i>Back to Results
+                    </a>
+                    <a href="/collaborate/{{ trip_id }}" class="bg-purple-600 hover:bg-purple-700 px-4 py-2 rounded-lg text-white text-sm font-medium transition-colors">
+                        <i class="fas fa-users mr-2"></i>Collaborate
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <div class="bg-gradient-to-r from-purple-600 to-blue-600 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="text-center">
+                <h1 class="text-4xl font-bold mb-4">AI-Powered Itinerary</h1>
+                <p class="text-xl opacity-90 mb-2">{{ itinerary.description }}</p>
+                <div class="flex justify-center space-x-6 text-sm opacity-80">
+                    <div class="flex items-center">
+                        <i class="fas fa-calendar mr-2"></i>
+                        <span>5 Days</span>
+                    </div>
+                    <div class="flex items-center">
+                        <i class="fas fa-map-marker-alt mr-2"></i>
+                        <span>{{ winner }}</span>
+                    </div>
+                    <div class="flex items-center">
+                        <i class="fas fa-users mr-2"></i>
+                        <span>{{ trip.members|length }} Travelers</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            <!-- Sidebar -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- AI Insights -->
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <h3 class="font-bold text-lg mb-4 text-gray-900">
+                        <i class="fas fa-robot mr-2 text-purple-500"></i>AI Insights
+                    </h3>
+                    <div class="space-y-3">
+                        <div>
+                            <p class="text-sm font-medium text-gray-700">Best Season</p>
+                            <p class="text-sm text-gray-600">{{ itinerary.ai_insights.best_season }}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-gray-700">Ideal Duration</p>
+                            <p class="text-sm text-gray-600">{{ itinerary.ai_insights.ideal_duration }}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-gray-700">Travel Style</p>
+                            <p class="text-sm text-gray-600">{{ itinerary.ai_insights.travel_style }}</p>
+                        </div>
+                        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mt-3">
+                            <p class="text-sm font-medium text-yellow-800">Pro Tip</p>
+                            <p class="text-sm text-yellow-700">{{ itinerary.ai_insights.pro_tip }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Budget Tips -->
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <h3 class="font-bold text-lg mb-4 text-gray-900">
+                        <i class="fas fa-wallet mr-2 text-green-500"></i>Budget Tips
+                    </h3>
+                    <p class="text-sm text-gray-600">{{ itinerary.budget_tips[trip.budget_level] }}</p>
+                </div>
+
+                <!-- Must-Try Foods -->
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <h3 class="font-bold text-lg mb-4 text-gray-900">
+                        <i class="fas fa-utensils mr-2 text-red-500"></i>Must-Try Foods
+                    </h3>
+                    <div class="space-y-2">
+                        {% for food in itinerary.must_try_foods %}
+                        <div class="flex items-center text-sm text-gray-600">
+                            <i class="fas fa-circle text-red-400 mr-2 text-xs"></i>
+                            {{ food }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Add Custom Activity -->
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <h3 class="font-bold text-lg mb-4 text-gray-900">
+                        <i class="fas fa-plus-circle mr-2 text-blue-500"></i>Add Activity
+                    </h3>
+                    <form id="addActivityForm" class="space-y-3">
+                        <input type="text" id="activityTitle" placeholder="Activity name" 
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        <textarea id="activityDesc" placeholder="Description (optional)" 
+                                  class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" rows="2"></textarea>
+                        <div class="grid grid-cols-2 gap-2">
+                            <select id="activityDay" class="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
+                                {% for day in range(1, 6) %}
+                                <option value="{{ day }}">Day {{ day }}</option>
+                                {% endfor %}
+                            </select>
+                            <select id="activityTime" class="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
+                                <option value="Morning">Morning</option>
+                                <option value="Afternoon">Afternoon</option>
+                                <option value="Evening">Evening</option>
+                                <option value="Flexible">Flexible</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg text-sm font-medium transition-colors">
+                            Add to Itinerary
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Itinerary Content -->
+            <div class="lg:col-span-3">
+                <!-- Travel Mode Optimization Section -->
+                <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                    <h3 class="font-bold text-lg mb-4 text-gray-900">
+                        <i class="fas fa-route mr-2 text-green-500"></i>Travel Mode Optimization
+                    </h3>
+                    
+                    <!-- Transport Preferences -->
+                    <div class="mb-6">
+                        <h4 class="font-semibold mb-3 text-gray-700">🚗 Transportation Preferences</h4>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                            <button class="transport-pref-btn px-4 py-3 rounded-lg font-medium text-gray-600 hover:bg-gray-50 active" 
+                                    data-pref="balanced">
+                                ⚖️ Balanced
+                            </button>
+                            <button class="transport-pref-btn px-4 py-3 rounded-lg font-medium text-gray-600 hover:bg-gray-50" 
+                                    data-pref="cost">
+                                💰 Cost Saving
+                            </button>
+                            <button class="transport-pref-btn px-4 py-3 rounded-lg font-medium text-gray-600 hover:bg-gray-50" 
+                                    data-pref="time">
+                                ⏱️ Time Saving
+                            </button>
+                            <button class="transport-pref-btn px-4 py-3 rounded-lg font-medium text-gray-600 hover:bg-gray-50" 
+                                    data-pref="eco">
+                                🌱 Eco Friendly
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Optimize Button -->
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <p class="text-sm text-gray-600">Get AI-optimized transportation between activities</p>
+                        </div>
+                        <button id="optimizeTransportBtn" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg font-medium transition-colors">
+                            <i class="fas fa-bolt mr-2"></i>Optimize Travel
+                        </button>
+                    </div>
+
+                    <!-- Transport Summary -->
+                    <div id="transportSummary" class="hidden bg-blue-50 border border-blue-200 rounded-lg p-4">
+                        <h4 class="font-semibold text-blue-800 mb-3">📊 Transportation Summary</h4>
+                        <div class="grid grid-cols-3 gap-4 text-sm">
+                            <div>
+                                <p class="text-blue-700 font-medium">Total Cost</p>
+                                <p class="text-blue-900 text-lg font-bold" id="totalTransportCost">$0.00</p>
+                            </div>
+                            <div>
+                                <p class="text-blue-700 font-medium">Total Travel Time</p>
+                                <p class="text-blue-900 text-lg font-bold" id="totalTransportTime">0 min</p>
+                            </div>
+                            <div>
+                                <p class="text-blue-700 font-medium">CO₂ Savings</p>
+                                <p class="text-blue-900 text-lg font-bold" id="co2Savings">0 kg</p>
+                            </div>
+                        </div>
+                        <div class="mt-3 text-xs text-blue-600" id="transportRecommendation">
+                            <!-- AI recommendation will appear here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Day Navigation -->
+                <div class="bg-white rounded-xl shadow-sm p-4 mb-6">
+                    <div class="flex space-x-2 overflow-x-auto">
+                        {% for day in range(1, 6) %}
+                        <button class="day-tab px-6 py-3 rounded-lg font-medium text-gray-600 hover:bg-gray-100 transition-colors {% if loop.first %}active{% endif %}" 
+                                data-day="{{ day }}">
+                            Day {{ day }}
+                        </button>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Itinerary Days -->
+                <div id="itineraryDays">
+                    {% for day in range(1, 6) %}
+                    <div class="day-content {% if not loop.first %}hidden{% endif %}" data-day="{{ day }}">
+                        <div class="bg-white rounded-xl shadow-sm overflow-hidden mb-6">
+                            <div class="bg-gradient-to-r from-purple-500 to-blue-500 px-6 py-4">
+                                <h2 class="text-xl font-bold text-white">Day {{ day }} - {{ winner }}</h2>
+                            </div>
+                            <div class="p-6">
+                                <!-- Activities -->
+                                <div class="space-y-4" id="activities-day-{{ day }}">
+                                    {% for activity in itinerary.activities %}
+                                    {% if activity.day == day %}
+                                    <div class="activity-card bg-white border-l-4 border-purple-500 p-4 rounded-lg shadow-sm">
+                                        <div class="flex justify-between items-start">
+                                            <div class="flex-1">
+                                                <div class="flex items-center mb-2">
+                                                    <span class="time-badge bg-purple-100 text-purple-800 font-medium mr-3">
+                                                        {{ activity.time }}
+                                                    </span>
+                                                    <span class="cost-badge {% if activity.cost == 'Low' %}bg-green-100 text-green-800{% elif activity.cost == 'Medium' %}bg-yellow-100 text-yellow-800{% else %}bg-red-100 text-red-800{% endif %}">
+                                                        {{ activity.cost }}
+                                                    </span>
+                                                </div>
+                                                <h3 class="font-semibold text-gray-900 mb-1">{{ activity.activity }}</h3>
+                                                <p class="text-sm text-gray-600 flex items-center">
+                                                    <i class="fas fa-clock mr-1 text-gray-400"></i>
+                                                    {{ activity.duration }}
+                                                </p>
+                                            </div>
+                                            <button class="like-btn ml-4 text-gray-400 hover:text-red-500 transition-colors" 
+                                                    data-activity="{{ activity.activity }}">
+                                                <i class="far fa-heart"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                    {% endfor %}
+                                </div>
+                                
+                                <!-- Transport Segments for this day -->
+                                <div id="transport-day-{{ day }}" class="mt-6 space-y-3">
+                                    <!-- Transport segments will be loaded here via JavaScript -->
+                                </div>
+                                
+                                <!-- Custom Activities for this day -->
+                                <div id="custom-activities-{{ day }}" class="mt-6 space-y-4">
+                                    <!-- Custom activities will be loaded here via JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Download Section -->
+                <div class="bg-white rounded-xl shadow-sm p-6 text-center">
+                    <h3 class="font-bold text-lg mb-4 text-gray-900">Share Your Itinerary</h3>
+                    <div class="flex justify-center space-x-4">
+                        <button class="flex items-center px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors">
+                            <i class="fas fa-download mr-2"></i>Download PDF
+                        </button>
+                        <button class="flex items-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors">
+                            <i class="fas fa-share-alt mr-2"></i>Share with Group
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Day navigation
+        document.querySelectorAll('.day-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                const day = this.getAttribute('data-day');
+                
+                // Update active tab
+                document.querySelectorAll('.day-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Show selected day content
+                document.querySelectorAll('.day-content').forEach(content => {
+                    content.classList.add('hidden');
+                });
+                document.querySelector(`.day-content[data-day="${day}"]`).classList.remove('hidden');
+            });
+        });
+
+        // Transport preference buttons
+        document.querySelectorAll('.transport-pref-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.transport-pref-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Optimize transport function
+        document.getElementById('optimizeTransportBtn').addEventListener('click', async function() {
+            const activePref = document.querySelector('.transport-pref-btn.active').getAttribute('data-pref');
+            const btn = this;
+            const originalText = btn.innerHTML;
+            
+            // Show loading state
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Optimizing...';
+            btn.disabled = true;
+            
+            try {
+                const response = await fetch(`/api/optimize_transport/{{ trip_id }}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        preferences: { priority: activePref }
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    renderTransportPlans(result.transport_plan);
+                    updateTransportSummary(result.transport_plan);
+                    
+                    // Show success message
+                    showNotification('Transportation optimized successfully!', 'success');
+                } else {
+                    throw new Error(result.error || 'Optimization failed');
+                }
+            } catch (error) {
+                console.error('Transport optimization error:', error);
+                showNotification('Error optimizing transportation. Please try again.', 'error');
+            } finally {
+                // Reset button
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        });
+
+        // Render transport plans
+        function renderTransportPlans(transportPlan) {
+            // Clear existing transport segments
+            document.querySelectorAll('[id^="transport-day-"]').forEach(container => {
+                container.innerHTML = '';
+            });
+            
+            const dailyPlans = transportPlan.daily_plans || {};
+            
+            // Render transport segments for each day
+            for (const [day, dayPlan] of Object.entries(dailyPlans)) {
+                const container = document.getElementById(`transport-day-${day}`);
+                if (container && dayPlan.plan && dayPlan.plan.length > 0) {
+                    // Add section header
+                    const headerHtml = `
+                        <div class="flex items-center mb-3">
+                            <h4 class="font-semibold text-gray-700 mr-3">🚗 Day ${day} Transportation</h4>
+                            <span class="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">
+                                ${dayPlan.plan.length} segments • $${dayPlan.summary.total_cost} • ${dayPlan.summary.total_time_minutes} min
+                            </span>
+                        </div>
+                    `;
+                    container.insertAdjacentHTML('beforeend', headerHtml);
+                    
+                    // Render each transport segment
+                    dayPlan.plan.forEach(segment => {
+                        const segmentHtml = `
+                            <div class="transport-segment transport-${segment.mode} p-3 rounded-lg">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center">
+                                        <span class="text-xl mr-3">${getTransportIcon(segment.mode)}</span>
+                                        <div>
+                                            <p class="font-medium text-sm">${segment.from} → ${segment.to}</p>
+                                            <p class="text-xs text-gray-600">${segment.details}</p>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="text-sm font-medium">${segment.time_minutes} min</p>
+                                        <p class="text-xs text-gray-600">$${segment.cost}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        container.insertAdjacentHTML('beforeend', segmentHtml);
+                    });
+                }
+            }
+        }
+
+        // Update transport summary
+        function updateTransportSummary(transportPlan) {
+            const summary = transportPlan.trip_summary;
+            document.getElementById('totalTransportCost').textContent = `$${summary.total_cost}`;
+            document.getElementById('totalTransportTime').textContent = `${summary.total_time_minutes} min`;
+            document.getElementById('co2Savings').textContent = `${summary.total_co2_kg} kg`;
+            
+            // Generate recommendation based on preferences
+            const pref = document.querySelector('.transport-pref-btn.active').getAttribute('data-pref');
+            let recommendation = '';
+            
+            switch(pref) {
+                case 'cost':
+                    recommendation = '💰 Cost-optimized routes selected. Maximum savings achieved!';
+                    break;
+                case 'time':
+                    recommendation = '⏱️ Time-optimized routes selected. Minimum travel time achieved!';
+                    break;
+                case 'eco':
+                    recommendation = '🌱 Eco-friendly routes selected. Low carbon footprint achieved!';
+                    break;
+                default:
+                    recommendation = '⚖️ Balanced optimization applied. Best mix of cost, time and comfort!';
+            }
+            
+            document.getElementById('transportRecommendation').textContent = recommendation;
+            document.getElementById('transportSummary').classList.remove('hidden');
+        }
+
+        // Get transport icon
+        function getTransportIcon(mode) {
+            const icons = {
+                'walking': '🚶',
+                'biking': '🚲',
+                'public_transit': '🚍',
+                'rideshare': '🚖',
+                'rental_car': '🚗'
+            };
+            return icons[mode] || '📍';
+        }
+
+        // Notification function
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 p-4 rounded-lg text-white font-medium z-50 ${
+                type === 'success' ? 'bg-green-500' : 'bg-red-500'
+            }`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Add custom activity
+        document.getElementById('addActivityForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const title = document.getElementById('activityTitle').value;
+            const description = document.getElementById('activityDesc').value;
+            const day = document.getElementById('activityDay').value;
+            const time = document.getElementById('activityTime').value;
+            
+            if (!title) return;
+            
+            try {
+                const response = await fetch(`/api/add_activity/{{ trip_id }}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        title: title,
+                        description: description,
+                        day: parseInt(day),
+                        time: time,
+                        user: 'You' // In real app, use actual user name
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    // Add activity to UI
+                    const activityHtml = `
+                        <div class="activity-card bg-white border-l-4 border-blue-500 p-4 rounded-lg shadow-sm">
+                            <div class="flex justify-between items-start">
+                                <div class="flex-1">
+                                    <div class="flex items-center mb-2">
+                                        <span class="time-badge bg-blue-100 text-blue-800 font-medium mr-3">
+                                            ${time}
+                                        </span>
+                                        <span class="text-xs text-gray-500">Custom • Added by You</span>
+                                    </div>
+                                    <h3 class="font-semibold text-gray-900 mb-1">${title}</h3>
+                                    ${description ? `<p class="text-sm text-gray-600">${description}</p>` : ''}
+                                </div>
+                                <button class="like-btn ml-4 text-gray-400 hover:text-red-500 transition-colors">
+                                    <i class="far fa-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    
+                    document.getElementById(`custom-activities-${day}`).insertAdjacentHTML('beforeend', activityHtml);
+                    
+                    // Reset form
+                    document.getElementById('addActivityForm').reset();
+                    
+                    // Show success message
+                    showNotification('Activity added successfully!', 'success');
+                }
+            } catch (error) {
+                console.error('Error adding activity:', error);
+                showNotification('Error adding activity. Please try again.', 'error');
+            }
+        });
+
+        // Load custom activities
+        async function loadCustomActivities() {
+            try {
+                const response = await fetch(`/api/get_custom_activities/{{ trip_id }}`);
+                const result = await response.json();
+                
+                result.activities.forEach(activity => {
+                    const activityHtml = `
+                        <div class="activity-card bg-white border-l-4 border-blue-500 p-4 rounded-lg shadow-sm">
+                            <div class="flex justify-between items-start">
+                                <div class="flex-1">
+                                    <div class="flex items-center mb-2">
+                                        <span class="time-badge bg-blue-100 text-blue-800 font-medium mr-3">
+                                            ${activity.time}
+                                        </span>
+                                        <span class="text-xs text-gray-500">Custom • Added by ${activity.added_by}</span>
+                                    </div>
+                                    <h3 class="font-semibold text-gray-900 mb-1">${activity.title}</h3>
+                                    ${activity.description ? `<p class="text-sm text-gray-600">${activity.description}</p>` : ''}
+                                    <div class="flex items-center mt-2 text-xs text-gray-500">
+                                        <i class="fas fa-heart mr-1 text-red-500"></i>
+                                        ${activity.votes} likes
+                                    </div>
+                                </div>
+                                <button class="like-btn ml-4 text-gray-400 hover:text-red-500 transition-colors" 
+                                        data-activity-id="${activity.id}">
+                                    <i class="far fa-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    
+                    const container = document.getElementById(`custom-activities-${activity.day}`);
+                    if (container) {
+                        container.insertAdjacentHTML('beforeend', activityHtml);
+                    }
+                });
+            } catch (error) {
+                console.error('Error loading custom activities:', error);
+            }
+        }
+
+        // Like functionality
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.like-btn')) {
+                const btn = e.target.closest('.like-btn');
+                const icon = btn.querySelector('i');
+                
+                if (icon.classList.contains('far')) {
+                    icon.classList.remove('far');
+                    icon.classList.add('fas', 'text-red-500');
+                } else {
+                    icon.classList.remove('fas', 'text-red-500');
+                    icon.classList.add('far');
+                }
+            }
+        });
+
+        // Load existing transport plan if available
+        async function loadExistingTransportPlan() {
+            try {
+                const response = await fetch(`/api/get_transport_plan/{{ trip_id }}`);
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    renderTransportPlans(result.transport_plan);
+                    updateTransportSummary(result.transport_plan);
+                }
+            } catch (error) {
+                // No existing transport plan, that's fine
+                console.log('No existing transport plan found');
+            }
+        }
+
+        // Load custom activities and transport plan on page load
+        loadCustomActivities();
+        loadExistingTransportPlan();
+    </script>
+</body>
+</html>

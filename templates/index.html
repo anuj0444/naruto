@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PackVote AI - Smart Group Travel Planning</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><polygon fill="%23ffffff10" points="0,1000 1000,0 1000,1000"/></svg>');
+            opacity: 0.1;
+        }
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            transition: transform 0.3s ease;
+        }
+        .feature-card:hover .feature-icon {
+            transform: scale(1.1);
+        }
+        .feature-card {
+            transition: all 0.3s ease;
+            border: none;
+            border-radius: 15px;
+            height: 100%;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .transport-badge {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .stats-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .cta-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 20px;
+        }
+        .testimonial-card {
+            border-left: 4px solid #667eea;
+            background: #f8f9fa;
+        }
+        .ai-pulse {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .nav-pills .nav-link.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+        }
+        .transport-mode-icon {
+            font-size: 1.5rem;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-primary" href="/">
+                <i class="fas fa-globe-americas me-2"></i>PackVote AI
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/create">Create Trip</a>
+                <a class="nav-link" href="/trips">View Trips</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <!-- Hero Section -->
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="hero-section p-5 text-center shadow-lg position-relative">
+                    <h1 class="display-4 fw-bold mb-4">🚀 PackVote AI</h1>
+                    <p class="lead fs-3 mb-4">The Intelligent Way to Plan Group Trips</p>
+                    <p class="mb-4 fs-5">No more arguments! Let AI find the perfect destination and optimize your entire travel experience.</p>
+                    
+                    <!-- New Transport Optimization Badge -->
+                    <div class="mb-4">
+                        <span class="transport-badge">
+                            <i class="fas fa-route me-2"></i>NEW: Travel Mode Optimization
+                        </span>
+                    </div>
+                    
+                    <a href="/create" class="btn btn-light btn-lg fw-bold px-5 py-3 ai-pulse">
+                        <i class="fas fa-rocket me-2"></i>Start Your Trip Now
+                    </a>
+                    
+                    <!-- Quick Stats -->
+                    <div class="row mt-5 pt-4 text-center">
+                        <div class="col-md-3">
+                            <div class="stats-number">500+</div>
+                            <small class="text-light">Trips Planned</small>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stats-number">98%</div>
+                            <small class="text-light">Satisfaction Rate</small>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stats-number">15+</div>
+                            <small class="text-light">Destinations</small>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stats-number">24/7</div>
+                            <small class="text-light">AI Support</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features -->
+        <div class="row mt-5">
+            <div class="col-md-4 mb-4">
+                <div class="card feature-card shadow-sm h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon">🗳️</div>
+                        <h4>Smart Voting System</h4>
+                        <p class="text-muted">Ranked voting with weighted points ensures the fairest destination for your entire group.</p>
+                        <ul class="list-unstyled text-start small">
+                            <li><i class="fas fa-check text-success me-2"></i>1st choice = 3 points</li>
+                            <li><i class="fas fa-check text-success me-2"></i>2nd choice = 2 points</li>
+                            <li><i class="fas fa-check text-success me-2"></i>3rd choice = 1 point</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card feature-card shadow-sm h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon">🤖</div>
+                        <h4>AI-Powered Matching</h4>
+                        <p class="text-muted">Our intelligent algorithm analyzes preferences to find destinations that make everyone happy.</p>
+                        <ul class="list-unstyled text-start small">
+                            <li><i class="fas fa-robot text-primary me-2"></i>Budget optimization</li>
+                            <li><i class="fas fa-calendar text-primary me-2"></i>Season matching</li>
+                            <li><i class="fas fa-heart text-primary me-2"></i>Interest alignment</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card feature-card shadow-sm h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon">🚗</div>
+                        <h4>Travel Mode Optimization</h4>
+                        <p class="text-muted">Smart transportation planning between activities to save time and money.</p>
+                        <ul class="list-unstyled text-start small">
+                            <li><i class="fas fa-walking transport-mode-icon"></i>Walking & biking</li>
+                            <li><i class="fas fa-bus transport-mode-icon"></i>Public transit</li>
+                            <li><i class="fas fa-car transport-mode-icon"></i>Rideshare & rental</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- NEW: Transport Optimization Section -->
+        <div class="row mt-5 justify-content-center">
+            <div class="col-md-10">
+                <div class="card shadow border-0">
+                    <div class="card-body p-5">
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <h3 class="fw-bold mb-4">🚗 Smart Travel Mode Optimization</h3>
+                                <p class="text-muted mb-4">Our AI calculates the most efficient transportation between activities, considering:</p>
+                                
+                                <div class="row">
+                                    <div class="col-6 mb-3">
+                                        <i class="fas fa-money-bill-wave text-success me-2"></i>
+                                        <strong>Cost Saving</strong>
+                                        <small class="d-block text-muted">Lowest transportation costs</small>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <i class="fas fa-clock text-warning me-2"></i>
+                                        <strong>Time Efficiency</strong>
+                                        <small class="d-block text-muted">Fastest routes</small>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <i class="fas fa-leaf text-success me-2"></i>
+                                        <strong>Eco Friendly</strong>
+                                        <small class="d-block text-muted">Low carbon footprint</small>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <i class="fas fa-users text-primary me-2"></i>
+                                        <strong>Group Optimization</strong>
+                                        <small class="d-block text-muted">Cost splitting for groups</small>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-4">
+                                    <span class="badge bg-primary me-2">Walking</span>
+                                    <span class="badge bg-info me-2">Public Transit</span>
+                                    <span class="badge bg-warning me-2">Rideshare</span>
+                                    <span class="badge bg-success me-2">Biking</span>
+                                    <span class="badge bg-dark">Rental Car</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6 text-center">
+                                <div class="bg-light rounded-3 p-4">
+                                    <i class="fas fa-route text-primary" style="font-size: 4rem;"></i>
+                                    <h5 class="mt-3">Intelligent Route Planning</h5>
+                                    <p class="text-muted small">AI-powered optimization for seamless travel between activities</p>
+                                    <div class="progress mb-2">
+                                        <div class="progress-bar bg-success" style="width: 40%">Cost</div>
+                                        <div class="progress-bar bg-warning" style="width: 30%">Time</div>
+                                        <div class="progress-bar bg-info" style="width: 30%">Comfort</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- How It Works -->
+        <div class="row mt-5 justify-content-center">
+            <div class="col-md-10">
+                <div class="card shadow">
+                    <div class="card-body p-4">
+                        <h3 class="text-center mb-4"> How It Works</h3>
+                        <div class="row text-center">
+                            <div class="col-md-3 mb-4">
+                                <div class="h1 text-primary">1</div>
+                                <h5>Create Trip</h5>
+                                <small class="text-muted">Name your trip, add members, set budget and preferences</small>
+                            </div>
+                            <div class="col-md-3 mb-4">
+                                <div class="h1 text-primary">2</div>
+                                <h5>Share & Vote</h5>
+                                <small class="text-muted">Members rank their top 3 destinations with AI recommendations</small>
+                            </div>
+                            <div class="col-md-3 mb-4">
+                                <div class="h1 text-primary">3</div>
+                                <h5>AI Calculation</h5>
+                                <small class="text-muted">Smart algorithm finds the perfect match for your group</small>
+                            </div>
+                            <div class="col-md-3 mb-4">
+                                <div class="h1 text-primary">4</div>
+                                <h5>Plan & Travel</h5>
+                                <small class="text-muted">Get complete itinerary with transport optimization</small>
+                            </div>
+                        </div>
+                        
+                        <!-- Process Visualization -->
+                        <div class="row mt-4 align-items-center">
+                            <div class="col text-center position-relative">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="text-center">
+                                        <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                            <i class="fas fa-users"></i>
+                                        </div>
+                                        <div class="mt-2 small">Create Group</div>
+                                    </div>
+                                    <div class="flex-fill">
+                                        <div class="progress" style="height: 3px;">
+                                            <div class="progress-bar bg-primary" style="width: 100%"></div>
+                                        </div>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                            <i class="fas fa-vote-yea"></i>
+                                        </div>
+                                        <div class="mt-2 small">Vote</div>
+                                    </div>
+                                    <div class="flex-fill">
+                                        <div class="progress" style="height: 3px;">
+                                            <div class="progress-bar bg-primary" style="width: 100%"></div>
+                                        </div>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                            <i class="fas fa-robot"></i>
+                                        </div>
+                                        <div class="mt-2 small">AI Match</div>
+                                    </div>
+                                    <div class="flex-fill">
+                                        <div class="progress" style="height: 3px;">
+                                            <div class="progress-bar bg-primary" style="width: 100%"></div>
+                                        </div>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                            <i class="fas fa-suitcase"></i>
+                                        </div>
+                                        <div class="mt-2 small">Travel!</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Testimonials -->
+        <div class="row mt-5 justify-content-center">
+            <div class="col-md-10">
+                <h3 class="text-center mb-4">What Travelers Say</h3>
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <div class="testimonial-card p-4 rounded h-100">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div>
+                                    <strong>Sarah M.</strong>
+                                    <div class="text-warning small">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="mb-0">"The transport optimization saved us over $200 on our Paris trip! The AI knew exactly when to walk vs. take the metro."</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="testimonial-card p-4 rounded h-100">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div>
+                                    <strong>Mike R.</strong>
+                                    <div class="text-warning small">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="mb-0">"No more arguments about destinations! PackVote AI found the perfect spot that our whole group of 6 friends loved."</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="testimonial-card p-4 rounded h-100">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div>
+                                    <strong>Jessica T.</strong>
+                                    <div class="text-warning small">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="mb-0">"The eco-friendly transport options helped us reduce our carbon footprint while exploring Tokyo. Brilliant feature!"</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CTA Section -->
+        <div class="row mt-5 justify-content-center">
+            <div class="col-md-8">
+                <div class="cta-section p-5 text-center">
+                    <h3 class="mb-3">Ready to Plan Your Perfect Group Trip?</h3>
+                    <p class="text-muted mb-4">Join thousands of travelers who've eliminated the stress of group travel planning</p>
+                    
+                    <div class="row justify-content-center">
+                        <div class="col-md-8">
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                                <a href="/create" class="btn btn-primary btn-lg px-5 me-md-2">
+                                    <i class="fas fa-plus-circle me-2"></i>Create Your First Trip
+                                </a>
+                                <a href="/trips" class="btn btn-outline-primary btn-lg px-5">
+                                    <i class="fas fa-eye me-2"></i>View Example Trips
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Trust Badges -->
+                    <div class="row mt-4 justify-content-center">
+                        <div class="col-md-10">
+                            <div class="d-flex justify-content-center flex-wrap gap-4">
+                                <div class="text-center">
+                                    <i class="fas fa-shield-alt text-success fs-4"></i>
+                                    <div class="small">Secure Voting</div>
+                                </div>
+                                <div class="text-center">
+                                    <i class="fas fa-bolt text-warning fs-4"></i>
+                                    <div class="small">Instant Results</div>
+                                </div>
+                                <div class="text-center">
+                                    <i class="fas fa-leaf text-success fs-4"></i>
+                                    <div class="small">Eco Optimized</div>
+                                </div>
+                                <div class="text-center">
+                                    <i class="fas fa-users text-primary fs-4"></i>
+                                    <div class="small">Group Focused</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="text-center mt-5 py-4 text-muted">
+            <p>&copy; 2024 PackVote AI. The intelligent way to plan group travel.</p>
+            <div class="small">
+                <span class="me-3"><i class="fas fa-code me-1"></i> Built with AI</span>
+                <span class="me-3"><i class="fas fa-heart text-danger me-1"></i> For Travelers</span>
+                <span><i class="fas fa-globe me-1"></i> Worldwide</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Simple animations -->
+    <script>
+        // Add scroll animations
+        document.addEventListener('DOMContentLoaded', function() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+
+            // Animate feature cards
+            document.querySelectorAll('.feature-card').forEach(card => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                observer.observe(card);
+            });
+
+            // Animate stats
+            document.querySelectorAll('.stats-number').forEach(stat => {
+                stat.style.opacity = '0';
+                stat.style.transform = 'scale(0.8)';
+                stat.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                observer.observe(stat);
+            });
+        });
+
+        // Simple counter animation for stats
+        function animateCounter(element, target) {
+            let current = 0;
+            const increment = target / 50;
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    element.textContent = target + '+';
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(current);
+                }
+            }, 40);
+        }
+
+        // Start counters when they come into view
+        const statsObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const target = parseInt(entry.target.textContent);
+                    animateCounter(entry.target, target);
+                    statsObserver.unobserve(entry.target);
+                }
+            });
+        });
+
+        document.querySelectorAll('.stats-number').forEach(stat => {
+            statsObserver.observe(stat);
+        });
+    </script>
+</body>
+</html>

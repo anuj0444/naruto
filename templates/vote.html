@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Vote - {{ trip.name }}</title>
+    <a href="{{ url_for('share_trip', trip_id=trip_id) }}" class="btn btn-outline-primary mb-3">🔗 Share Vote</a>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .card {
+            transition: transform 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+        }
+        .ai-match-high {
+            border-left: 4px solid #28a745;
+        }
+        .ai-match-medium {
+            border-left: 4px solid #ffc107;
+        }
+        .ai-match-low {
+            border-left: 4px solid #dc3545;
+        }
+        .progress {
+            height: 8px;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <!-- Header -->
+                <div class="text-center mb-4">
+                    <h1 class="text-primary">🗳️ Vote for {{ trip.name }}</h1>
+                    <p class="lead text-muted">Help choose the perfect destination for your group!</p>
+                </div>
+
+                <!-- AI PERSONALITY RECOMMENDATIONS -->
+                {% if ai_recommendations %}
+                <div class="card mb-4 border-primary">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">🤖 AI Smart Recommendations</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted">Based on your group's preferences, these destinations match your travel style best:</p>
+                        <div class="row">
+                            {% for dest, score in ai_recommendations %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100 {% if score >= 8 %}ai-match-high{% elif score >= 5 %}ai-match-medium{% else %}ai-match-low{% endif %}">
+                                    <div class="card-body">
+                                        <h6 class="card-title">{{ dest }}</h6>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <small class="text-muted">AI Match Score</small>
+                                            <span class="badge {% if score >= 8 %}bg-success{% elif score >= 5 %}bg-warning{% else %}bg-danger{% endif %}">
+                                                {{ "%.1f"|format(score) }}/10
+                                            </span>
+                                        </div>
+                                        <div class="progress mt-2">
+                                            <div class="progress-bar {% if score >= 8 %}bg-success{% elif score >= 5 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                                 style="width: {{ score * 10 }}%"></div>
+                                        </div>
+                                        {% if score >= 8 %}
+                                        <small class="text-success"> Perfect match for your group!</small>
+                                        {% elif score >= 5 %}
+                                        <small class="text-warning">👍 Good match for your preferences</small>
+                                        {% else %}
+                                        <small class="text-danger">🤔 May not match all preferences</small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <small class="text-muted">
+                            <em>💡 The AI analyzes how well each destination matches your group's budget, season, and trip type preferences to give you the best recommendations.</em>
+                        </small>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- VOTING FORM -->
+                <div class="card shadow">
+                    <div class="card-body p-4">
+                        <h4 class="card-title text-center mb-4">Rank Your Top 3 Choices</h4>
+                        
+                        <div class="alert alert-info">
+                            <h5> How Voting Works:</h5>
+                            <ul class="mb-0">
+                                <li><strong>1st choice</strong> = 3 points</li>
+                                <li><strong>2nd choice</strong> = 2 points</li>
+                                <li><strong>3rd choice</strong> = 1 point</li>
+                                <li>The destination with the <strong>highest total points</strong> wins!</li>
+                            </ul>
+                        </div>
+
+                        <form action="/submit_vote/{{ trip_id }}" method="POST">
+                            <!-- Voter Name -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">👤 Your Name</label>
+                                <select class="form-select form-select-lg" name="voter_name" required>
+                                    <option value="">Select your name</option>
+                                    {% for member in trip.members %}
+                                        <option value="{{ member }}">{{ member }}</option>
+                                    {% endfor %}
+                                </select>
+                                <div class="form-text">Choose your name from the group members</div>
+                            </div>
+
+                            <!-- 1st Choice -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">🥇 1st Choice (3 points)</label>
+                                <select class="form-select form-select-lg" name="rank1" required>
+                                    <option value="">Select your top destination</option>
+                                    {% for dest in destinations %}
+                                        <option value="{{ dest }}">{{ dest }}</option>
+                                    {% endfor %}
+                                </select>
+                                <div class="form-text">Your favorite destination - this gets the most points!</div>
+                            </div>
+
+                            <!-- 2nd Choice -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">🥈 2nd Choice (2 points)</label>
+                                <select class="form-select form-select-lg" name="rank2" required>
+                                    <option value="">Select your second choice</option>
+                                    {% for dest in destinations %}
+                                        <option value="{{ dest }}">{{ dest }}</option>
+                                    {% endfor %}
+                                </select>
+                                <div class="form-text">Your second favorite - still contributes significantly</div>
+                            </div>
+
+                            <!-- 3rd Choice -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">🥉 3rd Choice (1 point)</label>
+                                <select class="form-select form-select-lg" name="rank3" required>
+                                    <option value="">Select your third choice</option>
+                                    {% for dest in destinations %}
+                                        <option value="{{ dest }}">{{ dest }}</option>
+                                    {% endfor %}
+                                </select>
+                                <div class="form-text">Your third preference - every point counts!</div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary btn-lg w-100">
+                                    🗳️ Submit Your Vote
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- Trip Info -->
+                        <div class="mt-4 p-3 bg-light rounded">
+                            <h6>📋 Trip Details:</h6>
+                            <div class="row small">
+                                <div class="col-md-4">
+                                    <strong>Group:</strong> {{ trip.members|join(', ') }}
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>Budget:</strong> 
+                                    {% if trip.budget_level == 'low' %}💰 Low
+                                    {% elif trip.budget_level == 'medium' %}💸 Medium
+                                    {% else %}💎 High{% endif %}
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>Season:</strong> 
+                                    {% if trip.travel_season == 'spring' %}🌸 Spring
+                                    {% elif trip.travel_season == 'summer' %}☀️ Summer
+                                    {% elif trip.travel_season == 'fall' %}🍂 Fall
+                                    {% else %}⛄ Winter{% endif %}
+                                </div>
+                            </div>
+                            <div class="row small mt-2">
+                                <div class="col-md-12">
+                                    <strong>Trip Type:</strong> 
+                                    {% if trip.trip_type == 'adventure' %}🏔️ Adventure
+                                    {% elif trip.trip_type == 'beach' %}🏖️ Beach
+                                    {% elif trip.trip_type == 'culture' %}🏛️ Culture
+                                    {% elif trip.trip_type == 'city' %}🏙️ City
+                                    {% else %}🍜 Food{% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- View Results Link -->
+                        <div class="text-center mt-3">
+                            <a href="/collaborate/{{ trip_id }}" class="btn btn-info">👥 Collaborate</a>
+                            <a href="/results/{{ trip_id }}" class="btn btn-outline-secondary">
+                                📊 View Current Results
+                            </a>
+                            <a href="/" class="btn btn-outline-secondary">🏠 Back to Home</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Voting Tips -->
+                <div class="card mt-4 bg-light">
+                    <div class="card-body">
+                        <h6>💡 Voting Tips:</h6>
+                        <ul class="mb-0 small">
+                            <li>Consider the AI recommendations above when making your choices</li>
+                            <li>Think about what would work best for the entire group, not just yourself</li>
+                            <li>Remember that ranked voting helps find compromises that work for everyone</li>
+                            <li>You can view real-time results at any time to see how the voting is going</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simple form validation to prevent duplicate destinations
+        document.addEventListener('DOMContentLoaded', function() {
+            const selects = document.querySelectorAll('select[name^="rank"]');
+            
+            selects.forEach(select => {
+                select.addEventListener('change', function() {
+                    const selectedValues = Array.from(selects).map(s => s.value).filter(v => v);
+                    const duplicates = selectedValues.filter((value, index) => selectedValues.indexOf(value) !== index);
+                    
+                    if (duplicates.length > 0) {
+                        alert('⚠️ Please select different destinations for each choice. You cannot vote for the same destination multiple times.');
+                        this.value = '';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

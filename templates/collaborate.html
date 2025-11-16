@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Collaborate — {{ trip.name }}</title>
+
+  <!-- Bootstrap CSS (CDN) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body { background: #f7f9fc; }
+    .chat-message.me { background: #0d6efd; color: white; margin-left: auto; }
+    .chat-message.other { background: white; border: 1px solid #e6e9ef; margin-right: auto; }
+    #chat-box { height: 340px; overflow-y: auto; padding: 12px; background: #fafbfe; }
+    #chat-box .msg { padding: 8px 12px; border-radius: 12px; display:block; margin-bottom:8px; max-width: 76%; }
+    #chat-footer input.form-control { min-width: 0; }
+    .member-pill { font-size: 0.85rem; padding: 4px 8px; border-radius: 999px; background:#eef2ff; margin-right:6px; }
+  </style>
+</head>
+<body>
+  <div class="container py-4">
+    <div class="row">
+      <div class="col-lg-8">
+        <div class="d-flex align-items-center mb-3">
+          <h2 class="me-3"> Collaborate — <small class="text-muted">{{ trip.name }}</small></h2>
+          <a href="{{ url_for('share_trip', trip_id=trip_id) }}" class="btn btn-outline-primary btn-sm">🔗 Share</a>
+        </div>
+
+        <!-- Main collaboration card -->
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <div class="mb-3">
+              <strong>Members:</strong>
+              {% for m in trip.members %}
+                <span class="member-pill">{{ m }}</span>
+              {% endfor %}
+            </div>
+
+            <!-- Activity / planning area (you can keep your existing content here) -->
+            <div id="activities-area" class="mb-4">
+              <h5>Plan Activities</h5>
+              <p class="text-muted">Add and vote on activities below (this area is for your activity UI).</p>
+              <!-- If you have an existing activities UI, keep or paste it here -->
+            </div>
+
+            <!-- Chat box (the main new feature) -->
+            <div class="card" id="chat-container">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <div><strong> Group Chat</strong></div>
+                <div><small id="chat-status">Connecting...</small></div>
+              </div>
+
+              <div id="chat-box" class="card-body">
+                <!-- messages will be injected here by JS -->
+              </div>
+
+              <div class="card-footer d-flex" id="chat-footer">
+                <input id="chat-user" class="form-control me-2" placeholder="Your name" value="{{ (trip.members[0] if trip.members) | e }}">
+                <input id="chat-message" class="form-control me-2" placeholder="Type a message..." autocomplete="off">
+                <button id="send-btn" class="btn btn-success">Send</button>
+              </div>
+            </div>
+
+          </div> <!-- card body -->
+        </div> <!-- card -->
+      </div>
+
+      <!-- Right column: optional info -->
+      <div class="col-lg-4">
+        <div class="card shadow-sm mb-3">
+          <div class="card-body">
+            <h5>Trip Info</h5>
+            <p><strong>Type:</strong> {{ trip.trip_type }}</p>
+            <p><strong>Budget:</strong> {{ trip.budget_level }}</p>
+            <p><strong>Season:</strong> {{ trip.travel_season }}</p>
+            <a href="{{ url_for('vote', trip_id=trip_id) }}" class="btn btn-outline-secondary btn-sm">View Voting</a>
+            <a href="{{ url_for('itinerary', trip_id=trip_id) }}" class="btn btn-outline-secondary btn-sm">Itinerary</a>
+          </div>
+        </div>
+
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <h6>Tips</h6>
+            <ul class="small">
+              <li>Enter your exact name as shown in Members to post messages.</li>
+              <li>Chat auto-refreshes every 5 seconds. For instant updates see Socket.IO option.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div> <!-- row -->
+  </div> <!-- container -->
+
+  <!-- Bootstrap + optional JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Chat JS: interacts with /api/chat/{{ trip_id }} -->
+  <script>
+    // Template variables from Flask
+    const TRIP_ID = {{ trip_id | tojson }};
+    const MEMBERS = {{ trip.members | tojson }};
+    const chatBox = document.getElementById('chat-box');
+    const chatUser = document.getElementById('chat-user');
+    const chatMessage = document.getElementById('chat-message');
+    const sendBtn = document.getElementById('send-btn');
+    const chatStatus = document.getElementById('chat-status');
+
+    // Render a single message into chatBox
+    function renderMessage(msg) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'msg d-flex';
+      const isMe = (chatUser.value && msg.user === chatUser.value);
+      wrapper.style.justifyContent = isMe ? 'flex-end' : 'flex-start';
+
+      const inner = document.createElement('div');
+      inner.className = 'chat-message ' + (isMe ? 'me' : 'other');
+      inner.innerHTML = `<strong>${escapeHtml(msg.user)}</strong> <span class="small text-muted"> ${msg.timestamp}</span><div style="margin-top:6px">${escapeHtml(msg.text)}</div>`;
+      wrapper.appendChild(inner);
+      return wrapper;
+    }
+
+    // Basic HTML escape to avoid injection
+    function escapeHtml(unsafe) {
+      return unsafe
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Load messages from server
+    async function loadMessages() {
+      try {
+        const res = await fetch(`/api/chat/${TRIP_ID}`);
+        const data = await res.json();
+        const messages = data.messages || [];
+        chatBox.innerHTML = '';
+        messages.forEach(m => {
+          chatBox.appendChild(renderMessage(m));
+        });
+        chatBox.scrollTop = chatBox.scrollHeight;
+        chatStatus.textContent = `Last updated: ${new Date().toLocaleTimeString()}`;
+      } catch (err) {
+        console.error('Chat load error', err);
+        chatStatus.textContent = 'Offline';
+      }
+    }
+
+    // Send a message
+    async function sendMessage() {
+      const user = chatUser.value.trim();
+      const text = chatMessage.value.trim();
+      if (!user) { alert('Please enter your name (exactly as in Members).'); return; }
+      if (!text) return;
+
+      // Optional: check that user is in Member list
+      if (!MEMBERS.includes(user)) {
+        if (!confirm('Your name is not in the members list. Post anyway?')) return;
+      }
+
+      const payload = { user, text, type: 'message' };
+
+      try {
+        const res = await fetch(`/api/chat/${TRIP_ID}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        if (!res.ok) {
+          alert(result.error || 'Failed to send message');
+          return;
+        }
+        chatMessage.value = '';
+        await loadMessages();
+      } catch (err) {
+        console.error('Send error', err);
+        alert('Failed to send message');
+      }
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+    chatMessage.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMessage(); });
+
+    // Initial load and polling
+    loadMessages();
+    setInterval(loadMessages, 5000);
+  </script>
+</body>
+</html>
